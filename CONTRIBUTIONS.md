@@ -1,42 +1,42 @@
-# Contributions
+# Contribution Log
 
-**Solo project.** Built by **<Your Name>** (GitHub: @username). With the course's permission I covered all four roles myself: Team Lead / PM, Backend Lead, Frontend Lead, and QA & Deployment Lead.
+**Solo project** by **Vincent Otieno** ([Vincealego](https://github.com/Vincealego) on GitHub)
 
-> Write this in your own words and link real PRs and commits so the grader can check them against the Git history. Be specific: "Built the workspace overlap check and its 14 e2e cases, PR #6" is strong; "did the backend" is weak.
->
-> **AI assistance:** if your course requires disclosure, state here which parts were produced with AI help and what you did to understand, test and change them. Be ready to explain any file in the Q&A.
+## Project summary
 
----
+Shiriki is a community Library of Things aligned with **UN SDG 12: Responsible Consumption & Production**. Members borrow tools and equipment instead of buying them, and the app tracks the CO₂e and money saved. I chose the SDG and the idea, and took the project from setup to a live deployment: the database on **Neon**, and the NestJS API and React client as two **Vercel** projects.
 
-## What I built, by area
+**Live app:** https://client-lemon-sigma-89.vercel.app
+**Live API:** https://api-rouge-zeta-32.vercel.app/health
 
-| Area | What I did | PRs |
-|---|---|---|
-| Planning (PM) | Chose SDG 12 and the Library of Things idea; mapped the brief's requirements to Shiriki features; wrote the API contract (`docs/API.md`) | #… |
-| Backend | Schema and migrations; auth and roles; items, categories, saved items; loans and late fees; workspace bookings; seed data | #… |
-| Advanced feature | Waitlist: queue, 48h hold, lazy expiry, hand-off to the next member | #… |
-| SDG impact tracker | `impact/` endpoint + `ImpactStats` UI; methodology in the README | #… |
-| Frontend | App shell, design system (`index.css`), member pages, steward pages, mobile layout | #… |
-| Testing (QA) | Unit tests (mocked Prisma), e2e tests (real HTTP + test DB), client tests, GitHub Actions CI | #… |
-| Deployment | Neon + Render + Vercel; CORS; SPA rewrites; production smoke test | #… |
-| Docs | README, DEPLOYMENT.md, demo | #… |
+## Challenges and how I solved them
 
-## Integration decisions
+| # | Challenge | What was wrong | How I solved it |
+|---|---|---|---|
+| 1 | Seeding the database failed: `Module "@prisma/client" has no exported member PrismaClient` | Prisma 7 no longer generates its client during `npm install` | Ran `npx prisma generate`, then added a `postinstall: prisma generate` script so it happens automatically, locally and on Vercel |
+| 2 | `npm run start:dev` failed with `ENOENT … package.json` | I ran it from the project root; the backend lives in `api/` | Ran backend commands inside `api/` and frontend commands inside `client/` |
+| 3 | Backend crashed with `EADDRINUSE: address already in use :::3000` | An older copy of the backend was still running in another terminal, so errors were showing up where I wasn't looking | Stopped the old process and kept exactly one terminal for `api` and one for `client` |
+| 4 | Connecting to Neon | The copied connection string ended with `&channel_binding=require` | Used the pooled connection string ending in `?sslmode=require` |
+| 5 | Wrong settings values in `.env` (late fee 10, loans 14 days) | Defaults didn't match the documented rules | Set `FINE_PER_DAY=50` and `LOAN_DAYS=7`, and corrected `.env.example` |
+| 6 | Frontend URL showed `404 DEPLOYMENT_NOT_FOUND` | The Vercel client project had never deployed; a GitHub outage was delaying automatic deployments | Created the deployment manually from the `main` branch |
+| 7 | Live site said "Cannot reach the server" | The API only allowed requests from `http://localhost:5173` (CORS) | Set `CORS_ORIGIN` to the Vercel client URL and **redeployed** the API, because changed environment variables only apply after a redeploy |
+| 8 | Nearly overwrote the wrong secret | While editing `CORS_ORIGIN` I opened `DATABASE_URL` instead | Cancelled before saving; I now check the Key field before typing a value |
+| 9 | Opening the bare API address showed `Cannot GET /` | The API had no route at `/` | Added a landing response that names the API and lists its endpoints |
+| 10 | Keeping the database password safe | Secrets must never reach GitHub | Kept it only in the git-ignored `api/.env` and Vercel's encrypted environment variables, and checked `.env` isn't in the repo |
 
-Which of my own Week 1–5 work I reused or rewrote, and why.
+## Pull requests
 
-| Feature | Reused from week… / rewritten | Why |
-|---|---|---|
-| Auth | | |
-| Catalog + search | | |
-| Saved items (was the reading list) | | |
-| Loans / borrow tracking | | |
-| Workspace booking | | |
-| Steward (admin) routes | | |
+| PR | Change |
+|---|---|
+| #1 | Removed the Render config, since I host everything on Vercel |
+| #2 | Added the API landing response at `/` |
+| #3 | Live URLs, Vercel deployment steps, Postman pointing at the live API, and this log |
 
-## Hardest problems and how I solved them
-1.
-2.
+The GitHub Actions test suite runs on every pull request.
 
-## A merge conflict I resolved
-*(Do the practice exercise in `docs/SOLO_WORKFLOW.md` and describe it here: which file, what the two versions did, and how you combined them.)*
+## What I learned
+
+- `prisma migrate deploy` is the safe production command; `migrate dev` is for local development and can reset data.
+- CORS in practice: a browser blocks a site from calling an API on another address unless the API allows that exact address.
+- `VITE_` variables are fixed when the frontend is built, so changing one needs a new deployment.
+- Working in small branches and pull requests makes every change easy to review and undo.
