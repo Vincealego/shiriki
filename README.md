@@ -8,7 +8,7 @@
 | ⚙️ **Live API (backend)**  | **https://api-rouge-zeta-32.vercel.app/health**                |
 | 💻 Repository              | https://github.com/Vincealego/shiriki                          |
 | 📄 **Submission doc (Google Doc)** | https://docs.google.com/document/d/1FIL5P-uqqGYS-eA9wX8Mr9HeTCKz_BZGbRh3XE9yYGY/edit?usp=sharing |
-| 🎤 **Demo slides** | https://docs.google.com/presentation/d/1-vPNX7cqy_zog6atneE4SweWrd9QR5HsROg9ClAHGtk/edit?usp=sharing |
+| 🎤 **Demo slides** | https://docs.google.com/presentation/d/1a6FBxiPC_Z03i__fsYxztMPmU2CSoAbhNAIhXN52OCY/edit?usp=sharing |
 | 📮 Postman collection      | [`docs/postman_collection.json`](docs/postman_collection.json) |
 | 🚀 Deployment notes        | [`DEPLOYMENT.md`](DEPLOYMENT.md)                               |
 | 👥 Contributions           | [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)                         |
