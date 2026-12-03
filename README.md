@@ -15,6 +15,16 @@
 
 > Both the frontend and the API run on Vercel; the database is on Neon. Log in with the demo accounts below.
 
+### 🧪 Tests at a glance
+[![CI](https://github.com/Vincealego/shiriki/actions/workflows/ci.yml/badge.svg)](https://github.com/Vincealego/shiriki/actions/workflows/ci.yml) **135 automated tests**, run on every pull request. Full breakdown: **[TESTING.md](TESTING.md)**
+
+| Riskiest logic | Unit tests | End-to-end tests |
+|---|---|---|
+| Borrowing + late fees | [borrow-requests.service.spec.ts](api/src/borrow-requests/borrow-requests.service.spec.ts), [fine.util.spec.ts](api/src/borrow-requests/fine.util.spec.ts) | [borrowing.e2e-spec.ts](api/test/borrowing.e2e-spec.ts) |
+| Waitlist + notifications | [waitlist.service.spec.ts](api/src/waitlist/waitlist.service.spec.ts) | [waitlist.e2e-spec.ts](api/test/waitlist.e2e-spec.ts) |
+| Workspace booking conflicts | [bookings.service.spec.ts](api/src/bookings/bookings.service.spec.ts) | [booking-conflicts.e2e-spec.ts](api/test/booking-conflicts.e2e-spec.ts) |
+| Role checks | [roles.guard.spec.ts](api/src/auth/roles.guard.spec.ts) | [auth-roles.e2e-spec.ts](api/test/auth-roles.e2e-spec.ts) |
+
 ---
 
 ## 🌍 The SDG we're addressing: SDG 12, Responsible Consumption & Production
@@ -170,10 +180,10 @@ Quick Postgres via Docker:
 
 ```bash
 cd api
-npm test                 # 55 unit tests (mocked PrismaService, no DB needed)
+npm test                 # 58 unit tests (mocked PrismaService, no DB needed)
 npm run test:cov         # with coverage
 cp .env.test.example .env.test   # point at a separate shiriki_test database
-npm run test:e2e         # 50 e2e tests: real HTTP + real DB
+npm run test:e2e         # 66 e2e tests: real HTTP + real DB
 
 cd ../client
 npm test                 # 11 component/helper tests
@@ -184,8 +194,8 @@ What's covered (the riskiest logic, as the brief asks):
 | Risk                            | Unit tests                                                                                              | E2E tests                                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | **Role checks**                 | `roles.guard.spec.ts`                                                                                   | `auth-roles.e2e-spec.ts`: no token → 401, member → 403 on every steward route, steward → 201, users can't self-promote to steward |
-| **Booking conflicts**           | `bookings.service.spec.ts`: overlap query, opening hours, 4h max, past dates                            | `bookings.e2e-spec.ts`: 5 overlap shapes rejected (409); back-to-back, other space, other day allowed; cancelled slot reusable    |
-| **Late-fee (fine) calculation** | `fine.util.spec.ts`: on time, 1 minute past midnight, early return, month and year boundaries, rounding | `borrow-waitlist.e2e-spec.ts`: 3 days late → KES 150 stored on return                                                             |
+| **Booking conflicts**           | `bookings.service.spec.ts`: overlap query, opening hours, 4h max, past dates                            | `booking-conflicts.e2e-spec.ts`: 5 overlap shapes rejected (409); back-to-back, other space, other day allowed; cancelled slot reusable    |
+| **Late-fee (fine) calculation** | `fine.util.spec.ts`: on time, 1 minute past midnight, early return, month and year boundaries, rounding | `borrowing.e2e-spec.ts`: 2 days late → KES 100 stored on return                                                             |
 | **Waitlist**                    | `waitlist.service.spec.ts`: FIFO, hold window, expiry, one hold per free unit                           | full queue → return → hold → queue-jump blocked → borrow → expiry hand-off                                                        |
 | **Impact metrics**              | `impact.util.spec.ts`: only real loans count, rounding, never negative                                  | per-member and community totals after a real loan flow                                                                            |
 | Catalog / saved items           |                                                                                                         | search (incl. asset tag), pagination, filters, idempotent save                                                                    |

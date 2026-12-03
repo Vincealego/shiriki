@@ -95,6 +95,34 @@ describe('BorrowRequestsService', () => {
     });
   });
 
+  describe('reject', () => {
+    it('rejects a REQUESTED loan and hands the free unit to the waitlist', async () => {
+      prisma.borrowRequest.findUnique.mockResolvedValue({ id: 10, itemId: 1, status: 'REQUESTED' });
+      const result = await service.reject(10);
+      expect(result.status).toBe('REJECTED');
+      expect(waitlist.promote).toHaveBeenCalledWith(1);
+    });
+
+    it('cannot reject a loan that is already out', async () => {
+      prisma.borrowRequest.findUnique.mockResolvedValue({ id: 10, itemId: 1, status: 'APPROVED' });
+      await expect(service.reject(10)).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('findMine (overdue flags)', () => {
+    it('marks a loan past its due date as overdue with a live late fee', async () => {
+      (prisma.borrowRequest as any).findMany = jest.fn().mockResolvedValue([
+        { id: 1, status: 'APPROVED', dueDate: new Date(Date.now() - 3 * 86_400_000), fineAmount: 0 },
+        { id: 2, status: 'APPROVED', dueDate: new Date(Date.now() + 3 * 86_400_000), fineAmount: 0 },
+        { id: 3, status: 'RETURNED', dueDate: new Date(Date.now() - 9 * 86_400_000), fineAmount: 50 },
+      ]);
+      const [late, onTime, returned] = await service.findMine(5);
+      expect(late).toMatchObject({ isOverdue: true, currentFine: 30 });
+      expect(onTime).toMatchObject({ isOverdue: false, currentFine: 0 });
+      expect(returned).toMatchObject({ isOverdue: false, currentFine: 50 });
+    });
+  });
+
   describe('markReturned', () => {
     const loan = { id: 10, itemId: 1, status: 'APPROVED', dueDate: new Date('2026-12-10T12:00:00Z') };
 
