@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MEMBER
+  STEWARD
+}
+
+enum ItemCondition {
+  NEW
+  GOOD
+  FAIR
+}
+
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  RETURNED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+/// Advanced feature: waitlist for high-demand items
+enum WaitlistStatus {
+  WAITING   // in the queue
+  NOTIFIED  // a unit is held for this member until reservedUntil
+  FULFILLED // member borrowed the held unit
+  EXPIRED   // hold lapsed without a borrow request
+  CANCELLED // member left the queue
+}
+
+model User {
+  id             Int             @id @default(autoincrement())
+  name           String
+  email          String          @unique
+  password       String
+  role           Role            @default(MEMBER)
+  createdAt      DateTime        @default(now())
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
+  wishlist    WishlistItem[]
+  waitlist       WaitlistEntry[]
+}
+
+model Category {
+  id    Int     @id @default(autoincrement())
+  name  String  @unique
+  icon  String? /// emoji shown on item cards, e.g. "🔧"
+  items Item[]
+}
+
+/// A shareable thing in the Library of Things (drill, tent, sewing machine...).
+model Item {
+  id               Int             @id @default(autoincrement())
+  name             String
+  brand            String?
+  assetTag         String          @unique /// physical label on the item, e.g. SHR-PWR-001
+  description      String?
+  imageUrl         String?
+  condition        ItemCondition   @default(GOOD)
+  /// What a member would pay to buy it new (KES) - used for the "money saved" impact metric.
+  replacementValue Float           @default(0)
+  /// Estimated kg CO2e avoided each time it is borrowed instead of bought (SDG 12 impact metric).
+  co2PerLoanKg     Float           @default(0)
+  totalUnits       Int             @default(1)
+  availableUnits   Int             @default(1)
+  categoryId       Int?
+  category         Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt        DateTime        @default(now())
+  borrowRequests   BorrowRequest[]
+  wishlistBy       WishlistItem[]
+  waitlist         WaitlistEntry[]
+
+  @@index([name])
+  @@index([brand])
+}
+
+model WishlistItem {
+  id      Int      @id @default(autoincrement())
+  userId  Int
+  itemId  Int
+  addedAt DateTime @default(now())
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item    Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+}
+
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  itemId      Int
+  status      BorrowStatus @default(REQUESTED)
+  requestedAt DateTime     @default(now())
+  approvedAt  DateTime?
+  dueDate     DateTime?
+  returnedAt  DateTime?
+  fineAmount  Float        @default(0)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item        Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  capacity    Int       @default(1)
+  bookings    Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  date      String        /// YYYY-MM-DD
+  startTime String        /// HH:mm (24h, zero-padded so string comparison is chronological)
+  endTime   String        /// HH:mm
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId, date])
+}
+
+model WaitlistEntry {
+  id            Int            @id @default(autoincrement())
+  userId        Int
+  itemId        Int
+  status        WaitlistStatus @default(WAITING)
+  createdAt     DateTime       @default(now())
+  notifiedAt    DateTime?
+  reservedUntil DateTime?
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item          Item           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, status, createdAt])
+}
