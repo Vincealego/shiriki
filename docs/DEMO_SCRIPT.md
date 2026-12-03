@@ -2,11 +2,11 @@
 
 **Solo tip:** you drive both windows, so practise switching between them smoothly. A recorded backup is especially worth having when there's no teammate to cover a hiccup.
 
-**Before you start:** open `https://YOUR-API.onrender.com/health` about 2 minutes early (the free server sleeps). Use two browser windows: **A = Amina (member)** in a normal window, **B = Steward** in a private window. Re-seed the night before so the demo data is fresh.
+**Before you start:** open https://api-rouge-zeta-32.vercel.app/health once to warm up the API. Use two browser windows: **A = Amina (member)** in a normal window, **B = Steward** in a private window. Re-seed the night before so the demo data is fresh.
 
 | Time | Section | Show |
 |---|---|---|
-| 0:00 | Intro | **The problem:** households buy tools they barely use, which means waste, cost and emissions. **SDG 12** (targets 12.5 and 12.8). **The idea:** a neighbourhood Library of Things. Solo project: I covered PM, backend, frontend and QA/deploy. Architecture: React → NestJS → Prisma → Postgres on Vercel + Render. |
+| 0:00 | Intro | **The problem:** households buy tools they barely use, which means waste, cost and emissions. **SDG 12** (targets 12.5 and 12.8). **The idea:** a neighbourhood Library of Things. Solo project: I covered PM, backend, frontend and QA/deploy. Architecture: React → NestJS → Prisma → Postgres, with both apps on Vercel and the database on Neon. |
 | 0:50 | Catalog | Home page: the **community impact band** (loans, kg CO₂e, KES saved). Type "dri" (debounced search) → *Cordless Drill*; filter *Camping & Outdoors*. |
 | 1:40 | Catalog | **A:** open the *4-Person Tent* → "saves ~25 kg CO₂e and KES 15,000" → **Save for later** → *Saved* page. |
 | 2:10 | Loans | **A:** *My loans*: **Your impact** panel; the *Step Ladder* is **overdue** with a live late fee. "The fee is computed on the server; the client never sends an amount." |

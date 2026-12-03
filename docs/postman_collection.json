@@ -2,11 +2,15 @@
   "info": {
     "name": "Shiriki - Library of Things (SDG 12)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run 'Auth' first: it stores tokens in collection variables. Uses the seeded demo accounts."
+    "description": "Run 'Auth' first: it stores tokens in collection variables. baseUrl points at the live API; to test locally, set baseUrl to the localBaseUrl value. Uses the seeded demo accounts."
   },
   "variable": [
     {
       "key": "baseUrl",
+      "value": "https://api-rouge-zeta-32.vercel.app"
+    },
+    {
+      "key": "localBaseUrl",
       "value": "http://localhost:3000"
     },
     {

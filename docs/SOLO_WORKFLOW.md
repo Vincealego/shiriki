@@ -5,7 +5,7 @@ Working alone doesn't remove the **"Code Quality & Git Collaboration"** marks (5
 > **Ask your instructor** how review is graded for solo students (self-review on PRs, or a classmate reviewing). If a classmate can review even 2–3 PRs, do that.
 
 ## Setup (once)
-1. Create a **public** GitHub repo, e.g. `shiriki-library-of-things`.
+1. Create a **public** GitHub repo (this project: https://github.com/Vincealego/shiriki).
 2. Push an initial commit containing only `README.md`, `.gitignore` and `docs/API.md`.
 3. Settings → Branches → protect `main`: *Require a pull request before merging* and *Require status checks* (CI). As the only collaborator you can still merge your own PR; the history will show every change went through one.
 
@@ -24,7 +24,7 @@ Working alone doesn't remove the **"Code Quality & Git Collaboration"** marks (5
 | 9 | `feature/member-pages` | catalog, item page, saved, loans, waitlist, workspaces |
 | 10 | `feature/steward-pages` | `pages/admin/*` |
 | 11 | `feature/e2e-and-ci` | `api/test/*`, `.github/workflows/ci.yml` |
-| 12 | `chore/deploy` | `render.yaml`, `vercel.json`, `DEPLOYMENT.md` |
+| 12 | `chore/deploy` | `client/vercel.json`, `DEPLOYMENT.md` (Vercel + Neon) |
 | 13 | `docs/readme` | `README.md`, screenshots, `CONTRIBUTIONS.md` |
 
 For each PR:

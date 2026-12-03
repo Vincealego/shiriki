@@ -1,6 +1,6 @@
 # API contract
 
-Base URL: `http://localhost:3000` locally, `https://YOUR-API.onrender.com` in production.
+Base URL: `http://localhost:3000` locally, https://api-rouge-zeta-32.vercel.app in production.
 Auth: `Authorization: Bearer <accessToken>` from `/auth/login` or `/auth/register`.
 Errors always look like `{ "statusCode": 409, "message": "…", "error": "Conflict" }` (`message` is an array for validation errors).
 
